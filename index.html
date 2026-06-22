@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AegisTwin AI - Causal Safety Intelligence</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="brand-mark" aria-hidden="true">AT</div>
+        <div>
+          <h1>AegisTwin AI</h1>
+          <p>Compound-risk control room</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <label class="field compact">
+          <span>Scenario</span>
+          <select id="scenarioSelect">
+            <option value="winning">Winning incident chain</option>
+            <option value="normal">Normal operation</option>
+            <option value="gas_only">Gas increase only</option>
+            <option value="hot_work">Hot work with elevated gas</option>
+            <option value="vent_failure">Ventilation failure</option>
+          </select>
+        </label>
+        <label class="field tiny">
+          <span>Speed</span>
+          <select id="speedSelect">
+            <option value="1800">1x</option>
+            <option value="950">2x</option>
+            <option value="520">4x</option>
+          </select>
+        </label>
+        <button id="playPauseBtn" class="tool-button" type="button" aria-label="Pause playback">II</button>
+        <button id="resetBtn" class="tool-button" type="button" aria-label="Reset scenario">R</button>
+      </div>
+    </header>
+
+    <aside class="side-rail" aria-label="Primary views">
+      <button class="rail-button active" type="button" data-view="control" aria-label="Control room">
+        <span class="rail-icon">M</span>
+        <span>Map</span>
+      </button>
+      <button class="rail-button" type="button" data-view="explain" aria-label="Causal explanation">
+        <span class="rail-icon">G</span>
+        <span>Why</span>
+      </button>
+      <button class="rail-button" type="button" data-view="simulate" aria-label="Intervention simulator">
+        <span class="rail-icon">S</span>
+        <span>Sim</span>
+      </button>
+      <button class="rail-button" type="button" data-view="evaluate" aria-label="Evaluation results">
+        <span class="rail-icon">E</span>
+        <span>Eval</span>
+      </button>
+    </aside>
+
+    <main class="workspace">
+      <section class="view active" id="control" aria-labelledby="controlTitle">
+        <div class="status-strip">
+          <div>
+            <span class="eyebrow">Live event ingestion</span>
+            <h2 id="controlTitle">Zone B hot-work chain</h2>
+          </div>
+          <div class="scrubber-block">
+            <span id="eventClock" class="data-value">10:00</span>
+            <input id="timeScrub" type="range" min="0" max="1" value="0" aria-label="Scenario time">
+          </div>
+        </div>
+
+        <div class="control-grid">
+          <section class="panel map-panel" aria-label="Digital twin plant map">
+            <div class="panel-heading">
+              <div>
+                <span class="eyebrow">Digital twin</span>
+                <h3>Plant layout and projected plume</h3>
+              </div>
+              <span id="zoneStatusBadge" class="status-badge safe">SAFE</span>
+            </div>
+
+            <svg id="plantMap" viewBox="0 0 900 540" role="img" aria-label="Plant map with zones, workers, permit, ventilation and plume">
+              <defs>
+                <marker id="routeArrow" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto">
+                  <path d="M 0 0 L 12 6 L 0 12 z" fill="#7dd3fc"></path>
+                </marker>
+              </defs>
+              <rect class="map-floor" x="14" y="14" width="872" height="512" rx="8"></rect>
+              <path class="route-line" d="M 430 230 C 520 250, 620 320, 730 420" marker-end="url(#routeArrow)"></path>
+              <ellipse id="hazardPlume" class="hazard-plume safe" cx="430" cy="210" rx="90" ry="46"></ellipse>
+
+              <g class="zone safe" id="zone-ZONE_A" data-zone="ZONE_A">
+                <rect x="56" y="58" width="250" height="150" rx="8"></rect>
+                <text x="78" y="92">ZONE A</text>
+                <text class="zone-sub" x="78" y="122">Gas processing</text>
+              </g>
+              <g class="zone safe" id="zone-ZONE_B" data-zone="ZONE_B">
+                <rect x="338" y="58" width="252" height="220" rx="8"></rect>
+                <text x="360" y="92">ZONE B</text>
+                <text class="zone-sub" x="360" y="122">Hot-work area</text>
+              </g>
+              <g class="zone safe" id="zone-ZONE_C" data-zone="ZONE_C">
+                <rect x="622" y="58" width="222" height="150" rx="8"></rect>
+                <text x="644" y="92">ZONE C</text>
+                <text class="zone-sub" x="644" y="122">Storage</text>
+              </g>
+              <g class="zone safe" id="zone-ZONE_D" data-zone="ZONE_D">
+                <rect x="56" y="244" width="250" height="140" rx="8"></rect>
+                <text x="78" y="278">ZONE D</text>
+                <text class="zone-sub" x="78" y="308">Maintenance bay</text>
+              </g>
+              <g class="zone safe" id="zone-ZONE_E" data-zone="ZONE_E">
+                <rect x="338" y="318" width="252" height="142" rx="8"></rect>
+                <text x="360" y="352">ZONE E</text>
+                <text class="zone-sub" x="360" y="382">Control room</text>
+              </g>
+              <g class="zone muster" id="zone-ZONE_F" data-zone="ZONE_F">
+                <rect x="622" y="318" width="222" height="142" rx="8"></rect>
+                <text x="644" y="352">ZONE F</text>
+                <text class="zone-sub" x="644" y="382">Muster point</text>
+              </g>
+
+              <g id="workerLayer">
+                <g class="worker" id="worker-1" transform="translate(420 170)">
+                  <circle r="13"></circle>
+                  <text y="5">1</text>
+                </g>
+                <g class="worker" id="worker-2" transform="translate(470 190)">
+                  <circle r="13"></circle>
+                  <text y="5">2</text>
+                </g>
+                <g class="worker" id="worker-3" transform="translate(445 238)">
+                  <circle r="13"></circle>
+                  <text y="5">3</text>
+                </g>
+              </g>
+
+              <g id="permitMarker" class="permit-marker" transform="translate(540 82)">
+                <rect x="-30" y="-16" width="60" height="32" rx="6"></rect>
+                <text x="0" y="5">PTW</text>
+              </g>
+              <g id="ventMarker" class="vent-marker healthy" transform="translate(356 254)">
+                <circle r="18"></circle>
+                <path d="M -9 0 H 9 M 0 -9 V 9"></path>
+              </g>
+            </svg>
+          </section>
+
+          <section class="panel risk-panel" aria-label="Current compound risk">
+            <div class="risk-score-block">
+              <span class="eyebrow">AegisTwin risk score</span>
+              <div class="score-row">
+                <span id="riskScore" class="risk-score">0</span>
+                <span id="riskLevel" class="status-badge safe">SAFE</span>
+              </div>
+              <div class="meter">
+                <span id="riskMeter"></span>
+              </div>
+              <p id="riskSummary" class="risk-summary">Waiting for live plant event.</p>
+            </div>
+
+            <div class="comparison-grid">
+              <article class="comparison-card" id="thresholdCard">
+                <span class="eyebrow">Traditional threshold</span>
+                <strong id="thresholdStatus">GREEN</strong>
+                <p id="thresholdDetail">Gas below 100 ppm.</p>
+              </article>
+              <article class="comparison-card" id="ruleCard">
+                <span class="eyebrow">Basic rule</span>
+                <strong id="ruleStatus">GREEN</strong>
+                <p id="ruleDetail">Gas below 70 ppm or no hot work.</p>
+              </article>
+              <article class="comparison-card accent" id="aegisCard">
+                <span class="eyebrow">AegisTwin compound</span>
+                <strong id="aegisStatus">SAFE</strong>
+                <p id="aegisDetail">Watching interaction effects.</p>
+              </article>
+            </div>
+
+            <div class="sensor-grid">
+              <div>
+                <span class="eyebrow">Gas</span>
+                <strong><span id="gasValue">0</span> ppm</strong>
+              </div>
+              <div>
+                <span class="eyebrow">Rise rate</span>
+                <strong><span id="rateValue">0</span> ppm/min</strong>
+              </div>
+              <div>
+                <span class="eyebrow">Ventilation</span>
+                <strong id="ventValue">healthy</strong>
+              </div>
+              <div>
+                <span class="eyebrow">Workers</span>
+                <strong id="workerValue">0</strong>
+              </div>
+              <div>
+                <span class="eyebrow">Hot work</span>
+                <strong id="permitValue">inactive</strong>
+              </div>
+              <div>
+                <span class="eyebrow">Threshold lead</span>
+                <strong id="leadTimeValue">n/a</strong>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="lower-grid">
+          <section class="panel trend-panel" aria-label="Gas and risk trend">
+            <div class="panel-heading">
+              <div>
+                <span class="eyebrow">Live stream</span>
+                <h3>Gas and compound risk trend</h3>
+              </div>
+              <span id="streamCount" class="data-pill">0 events</span>
+            </div>
+            <svg class="trend-chart" viewBox="0 0 720 220" role="img" aria-label="Trend chart">
+              <g class="grid-lines">
+                <line x1="32" y1="42" x2="688" y2="42"></line>
+                <line x1="32" y1="94" x2="688" y2="94"></line>
+                <line x1="32" y1="146" x2="688" y2="146"></line>
+                <line x1="32" y1="198" x2="688" y2="198"></line>
+              </g>
+              <polyline id="gasLine" class="gas-line" points=""></polyline>
+              <polyline id="riskLine" class="risk-line" points=""></polyline>
+              <text x="34" y="24">Gas ppm</text>
+              <text x="598" y="24">Risk score</text>
+            </svg>
+          </section>
+
+          <section class="panel audit-panel" aria-label="Audit trail">
+            <div class="panel-heading">
+              <div>
+                <span class="eyebrow">Audit timeline</span>
+                <h3>Evidence chain</h3>
+              </div>
+              <span id="auditState" class="data-pill">live</span>
+            </div>
+            <ol id="auditTimeline" class="timeline"></ol>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="explain" aria-labelledby="explainTitle">
+        <div class="section-heading">
+          <span class="eyebrow">Causal diagnostics</span>
+          <h2 id="explainTitle">Why this alert fired</h2>
+        </div>
+        <div class="explain-grid">
+          <section class="panel causal-panel" aria-label="Causal graph">
+            <svg id="causalGraph" viewBox="0 0 840 430" role="img" aria-label="Causal risk graph">
+              <g class="causal-edge active"><path d="M 142 92 C 248 92, 252 188, 360 188"></path></g>
+              <g class="causal-edge active"><path d="M 142 314 C 250 314, 250 232, 360 232"></path></g>
+              <g class="causal-edge active"><path d="M 478 210 C 572 210, 572 132, 696 132"></path></g>
+              <g class="causal-edge active"><path d="M 142 210 C 254 210, 252 210, 360 210"></path></g>
+              <g class="causal-edge active"><path d="M 696 156 C 696 244, 696 244, 696 306"></path></g>
+              <g class="causal-edge active"><path d="M 480 330 C 570 330, 570 330, 646 330"></path></g>
+
+              <g class="causal-node" id="causeVent" transform="translate(92 92)">
+                <rect x="-72" y="-34" width="144" height="68" rx="8"></rect>
+                <text>Ventilation</text>
+                <text class="node-sub" y="20">degraded/failed</text>
+              </g>
+              <g class="causal-node" id="causeHotWork" transform="translate(92 210)">
+                <rect x="-72" y="-34" width="144" height="68" rx="8"></rect>
+                <text>Hot work</text>
+                <text class="node-sub" y="20">ignition source</text>
+              </g>
+              <g class="causal-node" id="causeWorkers" transform="translate(92 314)">
+                <rect x="-72" y="-34" width="144" height="68" rx="8"></rect>
+                <text>Workers</text>
+                <text class="node-sub" y="20">exposure</text>
+              </g>
+              <g class="causal-node" id="causeGas" transform="translate(420 210)">
+                <rect x="-82" y="-46" width="164" height="92" rx="8"></rect>
+                <text>Gas accumulation</text>
+                <text class="node-sub" y="20">rising below threshold</text>
+              </g>
+              <g class="causal-node" id="causeExplosion" transform="translate(696 132)">
+                <rect x="-80" y="-34" width="160" height="68" rx="8"></rect>
+                <text>Explosion risk</text>
+                <text class="node-sub" y="20">compound state</text>
+              </g>
+              <g class="causal-node" id="causeInjury" transform="translate(696 330)">
+                <rect x="-80" y="-34" width="160" height="68" rx="8"></rect>
+                <text>Injury risk</text>
+                <text class="node-sub" y="20">people in plume</text>
+              </g>
+            </svg>
+          </section>
+
+          <section class="panel factors-panel" aria-label="Top contributing factors">
+            <div class="panel-heading">
+              <div>
+                <span class="eyebrow">Top contributors</span>
+                <h3>Risk evidence</h3>
+              </div>
+              <span id="explainRiskBadge" class="status-badge safe">SAFE</span>
+            </div>
+            <div id="contributorList" class="contributor-list"></div>
+          </section>
+        </div>
+
+        <section class="panel barrier-panel" aria-label="Safety barrier health">
+          <div class="panel-heading">
+            <div>
+              <span class="eyebrow">Barrier model</span>
+              <h3 id="barrierSummary">Safety barriers healthy</h3>
+            </div>
+            <span id="barrierScore" class="data-pill">5/5</span>
+          </div>
+          <div id="barrierList" class="barrier-list"></div>
+        </section>
+      </section>
+
+      <section class="view" id="simulate" aria-labelledby="simulateTitle">
+        <div class="section-heading">
+          <span class="eyebrow">Counterfactual simulator</span>
+          <h2 id="simulateTitle">Supervisor intervention workflow</h2>
+        </div>
+        <div class="workflow-strip" aria-label="Intervention workflow">
+          <span id="workflowDetect" class="workflow-step active">Detect</span>
+          <span id="workflowExplain" class="workflow-step">Explain</span>
+          <span id="workflowSimulate" class="workflow-step">Simulate</span>
+          <span id="workflowApprove" class="workflow-step">Approve</span>
+          <span id="workflowVerify" class="workflow-step">Verify</span>
+        </div>
+
+        <div class="simulate-grid">
+          <section class="panel interventions-panel" aria-label="Intervention options">
+            <div class="panel-heading">
+              <div>
+                <span class="eyebrow">Action options</span>
+                <h3>Predicted residual risk</h3>
+              </div>
+              <span id="selectedActionBadge" class="data-pill">recommended</span>
+            </div>
+            <div id="interventionGrid" class="intervention-grid"></div>
+          </section>
+
+          <section class="panel approval-panel" aria-label="Supervisor approval">
+            <div class="approval-readout">
+              <span class="eyebrow">Recommended action</span>
+              <h3 id="recommendedAction">Stop hot work + restore ventilation</h3>
+              <p id="recommendationText">Expected risk reduction is calculated from the current event state.</p>
+            </div>
+            <div class="before-after">
+              <div>
+                <span class="eyebrow">Current risk</span>
+                <strong id="beforeRisk">0</strong>
+              </div>
+              <div>
+                <span class="eyebrow">After action</span>
+                <strong id="afterRisk">0</strong>
+              </div>
+              <div>
+                <span class="eyebrow">Reduction</span>
+                <strong id="riskReduction">0</strong>
+              </div>
+            </div>
+            <div class="approval-actions">
+              <button id="approveBtn" class="primary-action" type="button">Approve action</button>
+              <button id="rejectBtn" class="ghost-action" type="button">Reject</button>
+            </div>
+            <div id="verificationBox" class="verification-box">
+              <span class="eyebrow">Outcome verification</span>
+              <p>Awaiting supervisor decision.</p>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="evaluate" aria-labelledby="evaluateTitle">
+        <div class="section-heading">
+          <span class="eyebrow">Benchmark</span>
+          <h2 id="evaluateTitle">Baseline comparison from actual runtime tests</h2>
+        </div>
+        <div class="evaluation-grid">
+          <section class="panel metrics-panel" aria-label="Evaluation metrics">
+            <div class="panel-heading">
+              <div>
+                <span class="eyebrow">Synthetic scenario test set</span>
+                <h3>Detection performance</h3>
+              </div>
+              <span id="testRows" class="data-pill">0 rows</span>
+            </div>
+            <table class="metrics-table">
+              <thead>
+                <tr>
+                  <th>System</th>
+                  <th>Precision</th>
+                  <th>Recall</th>
+                  <th>F1</th>
+                  <th>False negatives</th>
+                  <th>Median lead</th>
+                </tr>
+              </thead>
+              <tbody id="metricsTable"></tbody>
+            </table>
+          </section>
+
+          <section class="panel evaluation-summary" aria-label="Evaluation summary">
+            <div class="summary-number">
+              <span class="eyebrow">False-negative reduction</span>
+              <strong id="fnReduction">0%</strong>
+              <p>Against the gas-only threshold baseline.</p>
+            </div>
+            <div class="summary-number">
+              <span class="eyebrow">Lead-time gain</span>
+              <strong id="leadGain">0 min</strong>
+              <p>AegisTwin first critical warning versus threshold warning.</p>
+            </div>
+            <div class="sample-profile">
+              <span class="eyebrow">Bundled sample CSV</span>
+              <p id="sampleProfile">Loading sample profile.</p>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
